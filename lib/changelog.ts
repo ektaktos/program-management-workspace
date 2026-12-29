@@ -29,6 +29,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    id: '2026-12-29',
+    date: '2026-12-29',
+    summary: 'Project sections can be shown as a list',
+    items: [
+      { kind: 'new', icon: 'list', title: 'Sections as cards or a list', desc: 'Inside a project, switch between Cards and List above the sections. List stacks every section with all its tasks, so you can tick things off without opening each one; fold a section away from its header. Your choice is remembered.', action: { label: 'Go to Projects', run: 'view:projects' } },
+    ],
+  },
+  {
     id: '2026-11-23',
     date: '2026-11-23',
     summary: 'Completion and the weekly report count every task',

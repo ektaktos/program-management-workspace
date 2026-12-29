@@ -16,6 +16,7 @@ import ConfirmModal from '../modals/ConfirmModal';
 // Sections are stored as Phases. Tasks with no (or a deleted) section land in this virtual bucket.
 const UNSORTED = '__unsorted__';
 const PREVIEW_LIMIT = 5;
+const VIEW_KEY = 'pm_oyint_sections_view';
 
 const PRIORITY_DOT: Record<string, string> = {
   high: 'var(--danger)', medium: 'var(--warning)', low: 'var(--success)',
@@ -55,6 +56,24 @@ export default function SectionsTab({ projectId, highlightedTaskId }: SectionsTa
   const [filter, setFilter] = useState<TaskStatus | 'all'>('all');
   const [openSubtasks, setOpenSubtasks] = useState<Set<string>>(new Set());
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  // Cards (index cards in a grid) or List (every section stacked with its full task list); remembered per browser
+  const [mode, setModeState] = useState<'cards' | 'list'>('cards');
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    try { const v = localStorage.getItem(VIEW_KEY); if (v === 'cards' || v === 'list') setModeState(v); } catch {}
+  }, []);
+  function setMode(v: 'cards' | 'list') {
+    setModeState(v);
+    setFilter('all');
+    try { localStorage.setItem(VIEW_KEY, v); } catch {}
+  }
+  function toggleCollapsed(id: string) {
+    setCollapsed(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
 
   function toggleSubtaskList(taskId: string) {
     setOpenSubtasks(prev => {
@@ -125,6 +144,126 @@ export default function SectionsTab({ projectId, highlightedTaskId }: SectionsTa
     </svg>
   );
 
+  // ── The ruled task ledger: shared by an opened section and the List view ──
+  function renderLedger(sec: SectionView, shown: Task[]) {
+    return (
+      <div className={`oc-ledger${extras ? ' extras' : ''}`} role="table" aria-label={`Tasks in ${sec.name}`}>
+        <div className="oc-row oc-row-head" role="row">
+          <span role="columnheader" aria-label="Done" />
+          <span role="columnheader">Task</span>
+          <span role="columnheader" className="oc-col-status">Status</span>
+          <span role="columnheader">Due</span>
+          <span role="columnheader" className="oc-col-pri">Priority</span>
+          {extras && <span role="columnheader" className="oc-col-x">Assignee</span>}
+          {extras && <span role="columnheader" className="oc-col-x">Repeat</span>}
+          <span role="columnheader" className="oc-corner"><ExtrasToggle open={extras} onToggle={toggleExtras} /></span>
+        </div>
+        {shown.length === 0 && (
+          <div className="oc-row oc-row-empty">
+            <span />
+            <span>{sec.tasks.length === 0 ? 'No tasks in this section yet.' : 'No tasks match this filter.'}</span>
+          </div>
+        )}
+        {shown.map(t => {
+          const done = t.status === 'done';
+          const subs = t.subtasks ?? [];
+          const subsDone = subs.filter(st => st.done).length;
+          const subsOpen = openSubtasks.has(t.id);
+          return (
+            <div key={t.id} role="rowgroup">
+              <div
+                id={`oc-task-${t.id}`}
+                role="row"
+                className={`oc-row${done ? ' done' : ''}${highlightedTaskId === t.id ? ' task-highlight' : ''}`}
+                title="Edit task"
+                onClick={() => setEditingTask(t)}
+              >
+                <span role="cell">
+                  <button
+                    type="button"
+                    className={`section-task-check${done ? ' checked' : ''}`}
+                    title={done ? 'Mark as not done' : 'Mark as done'}
+                    aria-label={done ? `Mark "${t.title}" as not done` : `Mark "${t.title}" as done`}
+                    onClick={e => { e.stopPropagation(); toggleTaskDone(t.id); }}
+                  >
+                    {done && (
+                      <svg viewBox="0 0 12 12" fill="none" style={{ width: 8, height: 8 }}>
+                        <polyline points="2,6 5,9 10,3" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    )}
+                  </button>
+                </span>
+                <span role="cell" className="oc-title">
+                  <span className="oc-title-line">
+                  <span className="oc-title-text">{t.title}</span>
+                  {subs.length > 0 && (
+                    <button
+                      type="button"
+                      className={`section-subtask-chip${subsOpen ? ' open' : ''}`}
+                      title={subsOpen ? 'Hide subtasks' : 'Show subtasks'}
+                      onClick={e => { e.stopPropagation(); toggleSubtaskList(t.id); }}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style={{ width: 9, height: 9, transform: subsOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s' }}>
+                        <polyline points="9 18 15 12 9 6"/>
+                      </svg>
+                      {subsDone}/{subs.length}
+                    </button>
+                  )}
+                  <StatusSelect task={t} className="oc-status-inline" />
+                  </span>
+                </span>
+                <span role="cell" className="oc-col-status"><StatusSelect task={t} /></span>
+                <span role="cell" className="oc-due"><DueEdit task={t} /></span>
+                <span role="cell" className="oc-col-pri"><PrioritySelect task={t} /></span>
+                {extras && (
+                  <span role="cell" className="oc-col-x" onClick={e => e.stopPropagation()}>
+                    {t.assignee ? <InlineAssigneeBadge assignee={t.assignee} onSave={val => updateTask(t.id, { assignee: val })} /> : <span className="x-empty">—</span>}
+                  </span>
+                )}
+                {extras && (
+                  <span role="cell" className="oc-col-x" onClick={e => e.stopPropagation()}>
+                    <RepeatSelect task={t} />
+                  </span>
+                )}
+                <span role="cell">
+                  <button type="button" className="row-delete" title="Delete task" aria-label={`Delete "${t.title}"`}
+                    onClick={e => { e.stopPropagation(); setDeletingTask(t); }}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                  </button>
+                </span>
+              </div>
+              {subsOpen && subs.length > 0 && (
+                <div className="oc-subs">
+                  {subs.map(st => (
+                    <div key={st.id} className="oc-sub-row">
+                      <button
+                        type="button"
+                        className={`section-task-check small${st.done ? ' checked' : ''}`}
+                        title={st.done ? 'Mark subtask as not done' : 'Mark subtask as done'}
+                        onClick={() => toggleSubtask(t, st.id)}
+                      >
+                        {st.done && (
+                          <svg viewBox="0 0 12 12" fill="none" style={{ width: 7, height: 7 }}>
+                            <polyline points="2,6 5,9 10,3" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        )}
+                      </button>
+                      <span className="section-task-title" style={{ fontSize: 12.5, ...(st.done ? { textDecoration: 'line-through', opacity: 0.55 } : {}) }}>{st.title}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <button type="button" className="oc-row oc-row-add" onClick={() => setAddingTask({ phaseId: sec.phase?.id })}>
+          <span aria-hidden>+</span>
+          <span>Add a task to {sec.name}…</span>
+        </button>
+      </div>
+    );
+  }
+
   // ── Expanded: the section pulled out of the file as one large open card, tasks in a ruled ledger ──
   function renderExpanded(sec: SectionView) {
     const prog = progressOf(sec.tasks);
@@ -165,122 +304,70 @@ export default function SectionsTab({ projectId, highlightedTaskId }: SectionsTa
             </div>
           )}
 
-          <div className={`oc-ledger${extras ? ' extras' : ''}`} role="table" aria-label={`Tasks in ${sec.name}`}>
-            <div className="oc-row oc-row-head" role="row">
-              <span role="columnheader" aria-label="Done" />
-              <span role="columnheader">Task</span>
-              <span role="columnheader" className="oc-col-status">Status</span>
-              <span role="columnheader">Due</span>
-              <span role="columnheader" className="oc-col-pri">Priority</span>
-              {extras && <span role="columnheader" className="oc-col-x">Assignee</span>}
-              {extras && <span role="columnheader" className="oc-col-x">Repeat</span>}
-              <span role="columnheader" className="oc-corner"><ExtrasToggle open={extras} onToggle={toggleExtras} /></span>
-            </div>
-            {shown.length === 0 && (
-              <div className="oc-row oc-row-empty">
-                <span />
-                <span>{sec.tasks.length === 0 ? 'No tasks in this section yet.' : 'No tasks match this filter.'}</span>
-              </div>
-            )}
-            {shown.map(t => {
-              const done = t.status === 'done';
-              const subs = t.subtasks ?? [];
-              const subsDone = subs.filter(st => st.done).length;
-              const subsOpen = openSubtasks.has(t.id);
-              return (
-                <div key={t.id} role="rowgroup">
-                  <div
-                    id={`oc-task-${t.id}`}
-                    role="row"
-                    className={`oc-row${done ? ' done' : ''}${highlightedTaskId === t.id ? ' task-highlight' : ''}`}
-                    title="Edit task"
-                    onClick={() => setEditingTask(t)}
-                  >
-                    <span role="cell">
-                      <button
-                        type="button"
-                        className={`section-task-check${done ? ' checked' : ''}`}
-                        title={done ? 'Mark as not done' : 'Mark as done'}
-                        aria-label={done ? `Mark "${t.title}" as not done` : `Mark "${t.title}" as done`}
-                        onClick={e => { e.stopPropagation(); toggleTaskDone(t.id); }}
-                      >
-                        {done && (
-                          <svg viewBox="0 0 12 12" fill="none" style={{ width: 8, height: 8 }}>
-                            <polyline points="2,6 5,9 10,3" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          </svg>
-                        )}
-                      </button>
-                    </span>
-                    <span role="cell" className="oc-title">
-                      <span className="oc-title-line">
-                      <span className="oc-title-text">{t.title}</span>
-                      {subs.length > 0 && (
-                        <button
-                          type="button"
-                          className={`section-subtask-chip${subsOpen ? ' open' : ''}`}
-                          title={subsOpen ? 'Hide subtasks' : 'Show subtasks'}
-                          onClick={e => { e.stopPropagation(); toggleSubtaskList(t.id); }}
-                        >
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style={{ width: 9, height: 9, transform: subsOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s' }}>
-                            <polyline points="9 18 15 12 9 6"/>
-                          </svg>
-                          {subsDone}/{subs.length}
-                        </button>
-                      )}
-                      <StatusSelect task={t} className="oc-status-inline" />
-                      </span>
-                    </span>
-                    <span role="cell" className="oc-col-status"><StatusSelect task={t} /></span>
-                    <span role="cell" className="oc-due"><DueEdit task={t} /></span>
-                    <span role="cell" className="oc-col-pri"><PrioritySelect task={t} /></span>
-                    {extras && (
-                      <span role="cell" className="oc-col-x" onClick={e => e.stopPropagation()}>
-                        {t.assignee ? <InlineAssigneeBadge assignee={t.assignee} onSave={val => updateTask(t.id, { assignee: val })} /> : <span className="x-empty">—</span>}
-                      </span>
-                    )}
-                    {extras && (
-                      <span role="cell" className="oc-col-x" onClick={e => e.stopPropagation()}>
-                        <RepeatSelect task={t} />
-                      </span>
-                    )}
-                    <span role="cell">
-                      <button type="button" className="row-delete" title="Delete task" aria-label={`Delete "${t.title}"`}
-                        onClick={e => { e.stopPropagation(); setDeletingTask(t); }}>
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                      </button>
-                    </span>
-                  </div>
-                  {subsOpen && subs.length > 0 && (
-                    <div className="oc-subs">
-                      {subs.map(st => (
-                        <div key={st.id} className="oc-sub-row">
-                          <button
-                            type="button"
-                            className={`section-task-check small${st.done ? ' checked' : ''}`}
-                            title={st.done ? 'Mark subtask as not done' : 'Mark subtask as done'}
-                            onClick={() => toggleSubtask(t, st.id)}
-                          >
-                            {st.done && (
-                              <svg viewBox="0 0 12 12" fill="none" style={{ width: 7, height: 7 }}>
-                                <polyline points="2,6 5,9 10,3" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                              </svg>
-                            )}
-                          </button>
-                          <span className="section-task-title" style={{ fontSize: 12.5, ...(st.done ? { textDecoration: 'line-through', opacity: 0.55 } : {}) }}>{st.title}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-            <button type="button" className="oc-row oc-row-add" onClick={() => setAddingTask({ phaseId: sec.phase?.id })}>
-              <span aria-hidden>+</span>
-              <span>Add a task to {sec.name}…</span>
-            </button>
-          </div>
+          {renderLedger(sec, shown)}
           {complete && <span className="ic-stamp oc-stamp" aria-label="Section complete">Complete</span>}
         </div>
+      </div>
+    );
+  }
+
+  // ── List: every section stacked, each with its full task ledger; a section folds away from its header ──
+  function renderList() {
+    const all = sections.flatMap(sec => sec.tasks);
+    const counts: Partial<Record<TaskStatus | 'all', number>> = { all: all.length };
+    STATUS_ORDER.forEach(st => { counts[st] = all.filter(t => t.status === st).length; });
+    const color = projects.find(p => p.id === projectId)?.color ?? 'var(--primary-dark)';
+    return (
+      <div className="sl-list">
+        {all.length > 0 && (
+          <div className="filter-chips-wrap" style={{ margin: '0 0 4px' }}>
+            <FilterChips active={filter} counts={counts} onChange={st => setFilter(prev => prev === st ? 'all' : st)} />
+          </div>
+        )}
+        {sections.map(sec => {
+          const prog = progressOf(sec.tasks);
+          const range = dateRange(sec.phase);
+          const shown = filter === 'all' ? sec.tasks : sec.tasks.filter(t => t.status === filter);
+          const isOpen = !collapsed.has(sec.id);
+          const complete = prog.total > 0 && prog.done === prog.total;
+          // While filtering, sections with nothing matching step aside
+          if (filter !== 'all' && shown.length === 0) return null;
+          return (
+            <section key={sec.id} className={`sl-section${isOpen ? ' open' : ''}${complete ? ' is-complete' : ''}`}>
+              <div className="sl-head">
+                <button type="button" className="sl-toggle" aria-expanded={isOpen} onClick={() => toggleCollapsed(sec.id)}>
+                  <svg className="sl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                  <span className="sl-name">{sec.name}</span>
+                  <span className="badge badge-gray sl-count">{filter === 'all' ? sec.tasks.length : `${shown.length}/${sec.tasks.length}`}</span>
+                  {complete && <span className="sl-done-tag">Complete</span>}
+                </button>
+                <span className="sl-meta">
+                  {range && <span className="sl-range">{range}</span>}
+                  <span className="sl-prog" title={`${prog.done} of ${prog.total} done`}>
+                    <span className="sl-bar"><i style={{ width: `${prog.pct}%`, background: color }} /></span>
+                    {prog.pct}%
+                  </span>
+                  <span className="sl-actions">
+                    {addTaskButton(sec.phase?.id, 'Add')}
+                    <button className="btn-icon" title="Open section" aria-label={`Open ${sec.name}`} onClick={() => openSection(sec.id)}>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                    </button>
+                    {sec.phase && <button className="btn-icon" title="Edit section" onClick={() => setEditing(sec.phase)}>{editIcon}</button>}
+                    {sec.phase && <button className="btn-icon" title="Delete section" style={{ color: 'var(--danger)' }} onClick={() => setConfirming(sec.id)}>{deleteIcon}</button>}
+                  </span>
+                </span>
+              </div>
+              {isOpen && (
+                <div className="sl-body">
+                  {!sec.phase && <div className="oc-sub" style={{ margin: '0 0 6px' }}>Tasks not yet placed in a section. Edit a task to move it.</div>}
+                  {renderLedger(sec, shown)}
+                </div>
+              )}
+            </section>
+          );
+        })}
       </div>
     );
   }
@@ -421,10 +508,16 @@ export default function SectionsTab({ projectId, highlightedTaskId }: SectionsTa
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 8 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 8, flexWrap: 'wrap' }}>
         <div>
+          {!expanded && sections.length > 0 && (
+            <div className="seg" role="group" aria-label="Sections view">
+              <button className={`seg-btn${mode === 'cards' ? ' active' : ''}`} aria-pressed={mode === 'cards'} onClick={() => setMode('cards')}>Cards</button>
+              <button className={`seg-btn${mode === 'list' ? ' active' : ''}`} aria-pressed={mode === 'list'} onClick={() => setMode('list')}>List</button>
+            </div>
+          )}
           {expanded && (
-            <button className="btn btn-outline btn-sm" onClick={() => setExpandedId(null)}>
+            <button className="btn btn-outline btn-sm" onClick={() => { setExpandedId(null); setFilter('all'); }}>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
               </svg>
@@ -457,6 +550,8 @@ export default function SectionsTab({ projectId, highlightedTaskId }: SectionsTa
         </div>
       ) : expanded ? (
         renderExpanded(expanded)
+      ) : mode === 'list' ? (
+        renderList()
       ) : (
         <div className="ic-grid">
           {sections.map(renderCard)}
