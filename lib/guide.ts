@@ -71,10 +71,6 @@ export const HELP_TOPICS: HelpTopic[] = [
     { title: 'Edit inline', text: 'Change details like priority and due date right in the row, without opening the task.' },
     { title: 'Open or delete', text: 'Click a task to open it; delete it from the row or from inside the task.' },
   ] },
-  { id: 'upcoming', label: 'Upcoming', views: ['upcoming'], tips: [
-    { title: 'What’s coming up', text: 'Deadlines, planner items and meetings ahead, grouped by date.' },
-    { title: 'Days or weeks', text: 'Switch between Days and Weeks to look further ahead.' },
-  ] },
   { id: 'planner', label: 'Weekly Planner', views: ['planner'], tips: [
     { title: 'Plan each day', text: 'Add with New Task and New Meeting in the top bar, or straight into a day.' },
     { title: 'Order and move', text: 'Click a number to set an item’s position; Move sends it to another day.' },

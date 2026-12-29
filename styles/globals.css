@@ -2058,3 +2058,11 @@ body { font-variant-numeric: tabular-nums; }
   .lg-c-due { width: 86px; }
 }
 @media (max-width: 640px) { .panel-title { font-size: 19px; } }
+
+/* Weekly Planner: its open panels keep a light tint so each section reads as its own area
+   (no border or shadow, just a soft ground) */
+.planner-view .card, :root .main-content .planner-view .planner-toolbar {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border: 0; border-radius: 14px; box-shadow: none; padding: 16px 18px;
+}
+@media (max-width: 768px) { .planner-view .card { padding: 14px 14px !important; } }

@@ -29,6 +29,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    id: '2026-12-29c',
+    date: '2026-12-29',
+    summary: 'A simpler menu and a tidier Weekly Planner',
+    items: [
+      { kind: 'improved', icon: 'compass', title: 'Upcoming is gone', desc: 'The Upcoming page repeated what Today, All Tasks and the Weekly Planner already show, so it has left the menu. Deadlines ahead are grouped by when in All Tasks.', action: { label: 'Open All Tasks', run: 'view:tasks' } },
+      { kind: 'improved', icon: 'calendar', title: 'A tidier Weekly Planner', desc: 'The Due this week panel is gone, and the planner’s sections now sit on a light background so each one stands apart.', action: { label: 'Open the planner', run: 'view:planner' } },
+    ],
+  },
+  {
     id: '2026-12-29b',
     date: '2026-12-29',
     summary: 'A calmer, more refined look, and All Tasks grouped by when',

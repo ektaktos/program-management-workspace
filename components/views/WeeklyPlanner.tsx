@@ -330,7 +330,6 @@ export default function WeeklyPlanner() {
   const [goalInputVisible, setGoalInputVisible] = useState(false);
 
   // Focus items input
-  const [focusInput, setFocusInput] = useState('');
 
   // Week data
   const weekStart = getWeekStart(plannerWeekOffset);
@@ -363,15 +362,6 @@ export default function WeeklyPlanner() {
 
   function deleteGoal(id: string) {
     updatePlannerWeekly(weekKey, { goals: weekData.goals.filter(g => g.id !== id) });
-  }
-
-  function handleAddFocusItem() {
-    if (!focusInput.trim()) return;
-    const existing = weekData.focusItems ?? [];
-    updatePlannerWeekly(weekKey, {
-      focusItems: [...existing, { id: uid(), text: focusInput.trim() }],
-    });
-    setFocusInput('');
   }
 
   function toggleGoal(id: string) {
@@ -622,7 +612,7 @@ export default function WeeklyPlanner() {
   }
 
   return (
-    <div>
+    <div className="planner-view">
       {/* Toolbar — 3-column grid: empty | centered nav | seg control */}
       <div className="planner-toolbar" style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
         {/* Left: weekly review */}
@@ -720,39 +710,6 @@ export default function WeeklyPlanner() {
                 aria-label="Add a to-do"
               />
               <button onClick={handleAddTodo}>Add</button>
-            </div>
-          </div>
-
-          {/* Due this week */}
-          <div className="card">
-            <div className="panel-title" style={{ marginBottom: 4 }}>Due this week</div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>Where will most of your energy go this week?</div>
-            <div className="todo-list">
-              {(weekData.focusItems ?? []).length === 0 && (
-                <div style={{ fontSize: 13, color: 'var(--text-faint)', fontStyle: 'italic', padding: '4px 4px 8px' }}>Nothing added yet.</div>
-              )}
-              {(weekData.focusItems ?? []).map(item => (
-                <div key={item.id} className="todo-item">
-                  <span className="todo-text" style={{ cursor: 'default' }}>{item.text}</span>
-                  <button
-                    className="todo-del"
-                    title="Remove"
-                    onClick={() => updatePlannerWeekly(weekKey, {
-                      focusItems: (weekData.focusItems ?? []).filter(f => f.id !== item.id),
-                    })}
-                  >&#215;</button>
-                </div>
-              ))}
-            </div>
-            <div className="todo-input-row">
-              <input
-                value={focusInput}
-                onChange={e => setFocusInput(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') handleAddFocusItem(); }}
-                placeholder="e.g. brand launch, deep work…"
-                aria-label="Add a focus for this week"
-              />
-              <button onClick={handleAddFocusItem}>Add</button>
             </div>
           </div>
 
