@@ -166,7 +166,7 @@ export default function Dashboard() {
       </div>
 
       {/* Bottom grid */}
-      <div className="dashboard-bottom" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 32px' }}>
+      <div className="dashboard-bottom" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '12px 32px' }}>
 
         {/* Left column: Active Projects + To-Do List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>

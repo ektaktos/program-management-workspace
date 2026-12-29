@@ -684,7 +684,7 @@ label {
 
   /* Dashboard bottom grid: stack */
   .dashboard-bottom {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 16px !important;
   }
 
@@ -762,6 +762,7 @@ label {
 
   /* Card base padding */
   .card { padding: 16px !important; }
+  .main-content .card { padding: 14px 0 4px !important; }
 
   /* Upcoming: milestone project name hidden if too long */
   .milestone-project-name { display: none !important; }
