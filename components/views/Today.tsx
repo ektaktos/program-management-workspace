@@ -191,7 +191,7 @@ export default function Today() {
         <div className="today-col">
           <div className="card tq-plan">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{isToday ? 'Today’s plan' : `${focusName}’s plan`}</div>
+              <div className="panel-title">{isToday ? 'Today’s plan' : `${focusName}’s plan`}</div>
               <button className="btn btn-ghost btn-sm" style={{ fontSize: 12 }} onClick={() => setView('planner')}>Open planner</button>
             </div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>{isToday ? 'Planner tasks and project tasks planned for today.' : `Planner tasks and project tasks planned for ${focusName}.`}</div>
@@ -261,7 +261,7 @@ export default function Today() {
             </div>
           </div>
           <div className="card tq-due">
-            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>
+            <div className="panel-title" style={{ marginBottom: 4 }}>
               Due today &amp; overdue
               {dueNow.length > 0 && <span className="badge badge-gray" style={{ marginLeft: 8 }}>{dueNow.length}</span>}
             </div>
@@ -303,7 +303,7 @@ export default function Today() {
           <div className="tq-meet"><TodayMeetingsCard date={focus} /></div>
           <div className="card tq-todos">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>Open to-dos</div>
+              <div className="panel-title">Open to-dos</div>
               <button className="btn btn-ghost btn-sm" style={{ fontSize: 12 }} onClick={() => setQuickAddOpen(true)}>Quick add ⌘K</button>
             </div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>Quick captures, from anywhere.</div>

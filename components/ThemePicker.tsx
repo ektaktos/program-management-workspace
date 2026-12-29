@@ -6,7 +6,8 @@ import { THEMES } from '@/lib/themes';
 import { BG_OPTIONS, CARD_OPTIONS, FONT_OPTIONS, StyleOption, StyleTheme } from '@/lib/styleThemes';
 
 const FONT_SAMPLE: Record<string, string> = {
-  classic: 'Georgia, "Times New Roman", serif',
+  classic: "var(--ff-newsreader, 'Newsreader'), Georgia, serif",
+  georgia: 'Georgia, "Times New Roman", serif',
   modern: "var(--ff-inter, 'Inter'), -apple-system, 'Segoe UI', sans-serif",
   rounded: "var(--ff-nunito, 'Nunito'), ui-rounded, sans-serif",
   editorial: "var(--ff-playfair, 'Playfair Display'), Georgia, serif",

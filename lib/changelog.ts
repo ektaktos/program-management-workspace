@@ -29,6 +29,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    id: '2026-12-29b',
+    date: '2026-12-29',
+    summary: 'A calmer, more refined look, and All Tasks grouped by when',
+    items: [
+      { kind: 'improved', icon: 'sparkles', title: 'A new type pairing', desc: 'Headings and numbers are set in Newsreader, a refined serif, and everything you read in rows in Inter. Prefer the old look? Make it yours › Font › Classic brings back Georgia.' },
+      { kind: 'improved', icon: 'compass', title: 'Fewer boxes', desc: 'Panels now sit on the page divided by fine lines instead of each having its own box. The dashboard’s four stat cards keep theirs.' },
+      { kind: 'improved', icon: 'tool', title: 'One accent, colour for meaning', desc: 'Progress bars and main buttons are in ink, a project’s colour stays in its dot, and red is kept for what’s late. Delete in the top bar is quiet until you point at it.' },
+      { kind: 'improved', icon: 'sparkles', title: 'Quiet motion', desc: 'Progress bars ink in and rows lean in slightly as you hover. All of it switches off when your device asks for reduced motion.' },
+      { kind: 'new', icon: 'list', title: 'All Tasks, grouped by when', desc: 'Tasks are grouped into Late, Today, This week, Later, No date and Done. Late tasks say how many days late they are, status is plain text, priority shows as three small bars, and All, Projects and Planner sit above the list.', action: { label: 'Open All Tasks', run: 'view:tasks' } },
+    ],
+  },
+  {
     id: '2026-12-29',
     date: '2026-12-29',
     summary: 'Project sections can be shown as a list',

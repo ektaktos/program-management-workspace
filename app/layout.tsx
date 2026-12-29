@@ -12,7 +12,7 @@ const themeBootScript = `(function(){try{var t=localStorage.getItem('${THEME_CAC
 // Also before paint: font / card / background style cached from the last visit
 const styleBootScript = `(function(){try{var s=JSON.parse(localStorage.getItem('${STYLE_CACHE_KEY}')||'null');if(!s)return;var d=${JSON.stringify(DEFAULT_STYLE)};['font','cards','bg'].forEach(function(k){if(typeof s[k]==='string'&&/^[a-z]+$/.test(s[k])&&s[k]!==d[k])document.documentElement.setAttribute('data-'+k,s[k]);});}catch(e){}})();`;
 
-// Web fonts offered by the font styles (Classic uses the system's Georgia). The files are committed in
+// Web fonts offered by the font styles (Georgia is the system's). The files are committed in
 // app/fonts and served from this site, so there's no Google Fonts <link> for a CDN (Brimble's
 // Cloudflare) to rewrite into a <style>, which broke hydration (React error #418), and the build never
 // has to reach Google (next/font/google crashed there when the font CSS came back unexpected).
@@ -28,7 +28,9 @@ const kalam = localFont({
   display: 'swap',
 });
 const playfair = localFont({ src: './fonts/playfair.woff2', weight: '400 600', variable: '--ff-playfair', display: 'swap' });
-const fontVars = [inter.variable, nunito.variable, kalam.variable, playfair.variable].join(' ');
+// The default pairing: Newsreader (variable weight and optical size) for headings and numbers, Inter for text
+const newsreader = localFont({ src: './fonts/newsreader.woff2', weight: '400 600', variable: '--ff-newsreader', display: 'swap' });
+const fontVars = [inter.variable, nunito.variable, kalam.variable, playfair.variable, newsreader.variable].join(' ');
 
 // Render pages per request. Prerendered pages are sent with a one-year shared-cache lifetime,
 // so a CDN or proxy kept serving old HTML (and the old build's scripts) after each deploy.

@@ -72,7 +72,7 @@ export default function TodayMeetingsCard({ date }: { date?: string }) {
     <div className="card">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-          <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{isToday ? 'Today’s meetings' : `${dayName}’s meetings`}</div>
+          <div className="panel-title">{isToday ? 'Today’s meetings' : `${dayName}’s meetings`}</div>
           <span className="meet-count" aria-label={`${total} meetings today`}>{total}</span>
         </div>
         <div style={{ display: 'flex', gap: 2 }}>

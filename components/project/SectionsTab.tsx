@@ -45,7 +45,7 @@ interface SectionsTabProps {
 }
 
 export default function SectionsTab({ projectId, highlightedTaskId }: SectionsTabProps) {
-  const { phases, tasks, projects, deletePhase, deleteTask, toggleTaskDone, updateTask, archivedTaskIds } = useAppStore();
+  const { phases, tasks, deletePhase, deleteTask, toggleTaskDone, updateTask, archivedTaskIds } = useAppStore();
   const [showAddSection, setShowAddSection] = useState(false);
   const [editing, setEditing] = useState<Phase | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -273,7 +273,8 @@ export default function SectionsTab({ projectId, highlightedTaskId }: SectionsTa
     STATUS_ORDER.forEach(s => { counts[s] = sec.tasks.filter(t => t.status === s).length; });
     const shown = filter === 'all' ? sec.tasks : sec.tasks.filter(t => t.status === filter);
     const range = dateRange(sec.phase);
-    const color = projects.find(p => p.id === projectId)?.color ?? 'var(--primary-dark)';
+    // One accent: progress in ink; the project's colour stays in its dot
+    const color = 'var(--accent)';
     const complete = prog.total > 0 && prog.done === prog.total;
 
     return (
@@ -318,7 +319,7 @@ export default function SectionsTab({ projectId, highlightedTaskId }: SectionsTa
     const all = sections.flatMap(sec => sec.tasks);
     const counts: Partial<Record<TaskStatus | 'all', number>> = { all: all.length };
     STATUS_ORDER.forEach(st => { counts[st] = all.filter(t => t.status === st).length; });
-    const color = projects.find(p => p.id === projectId)?.color ?? 'var(--primary-dark)';
+    const color = 'var(--accent)';
     return (
       <div className="sl-list">
         {all.length > 0 && (

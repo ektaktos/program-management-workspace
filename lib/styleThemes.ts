@@ -5,7 +5,9 @@
 export interface StyleOption { id: string; name: string; hint: string }
 
 export const FONT_OPTIONS: StyleOption[] = [
-  { id: 'classic',     name: 'Classic',     hint: 'Georgia serif throughout' },
+  // 'classic' keeps its id (it's the saved default) but is now the Newsreader + Inter pairing
+  { id: 'classic',     name: 'Refined',     hint: 'Newsreader headings, Inter text' },
+  { id: 'georgia',     name: 'Classic',     hint: 'Georgia serif throughout' },
   { id: 'modern',      name: 'Clean',       hint: 'Inter sans-serif' },
   { id: 'rounded',     name: 'Rounded',     hint: 'Soft Nunito' },
   { id: 'editorial',   name: 'Editorial',   hint: 'Playfair headings, Inter text' },

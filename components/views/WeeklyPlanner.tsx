@@ -675,7 +675,7 @@ export default function WeeklyPlanner() {
           {/* To-Do List */}
           <div className="card">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>
+              <div className="panel-title">
                 To-Do List
                 {todos.length > 0 && (
                   <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)', marginLeft: 8 }}>
@@ -725,7 +725,7 @@ export default function WeeklyPlanner() {
 
           {/* Due this week */}
           <div className="card">
-            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>Due this week</div>
+            <div className="panel-title" style={{ marginBottom: 4 }}>Due this week</div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>Where will most of your energy go this week?</div>
             <div className="todo-list">
               {(weekData.focusItems ?? []).length === 0 && (
@@ -758,7 +758,7 @@ export default function WeeklyPlanner() {
 
           {/* Reflection */}
           <div className="card">
-            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>Reflection</div>
+            <div className="panel-title" style={{ marginBottom: 4 }}>Reflection</div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>Notes, wins, or lessons from this week.</div>
             <textarea
               value={weekData.notes}
@@ -776,7 +776,7 @@ export default function WeeklyPlanner() {
           {/* Priorities card */}
           <div className="card" style={{ marginBottom: 16 }}>
             <div style={{ marginBottom: 12, display: 'flex', alignItems: 'baseline', gap: 10 }}>
-              <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>Priorities</span>
+              <span className="panel-title">Priorities</span>
               <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>Top tasks for this week</span>
             </div>
             {weekData.goals.length === 0 && !goalInputVisible && (
@@ -830,7 +830,7 @@ export default function WeeklyPlanner() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ width: 12, height: 12, transform: trayOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s' }}>
                   <polyline points="9 18 15 12 9 6"/>
                 </svg>
-                <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>Project tasks to plan</span>
+                <span className="panel-title">Project tasks to plan</span>
                 <span className="badge badge-gray">{trayTasks.length}</span>
               </button>
               {trayOpen && (

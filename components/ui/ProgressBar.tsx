@@ -4,7 +4,7 @@ interface ProgressBarProps {
   height?: number;
 }
 
-export default function ProgressBar({ value, color = 'var(--primary-dark)', height = 6 }: ProgressBarProps) {
+export default function ProgressBar({ value, color = 'var(--accent)', height = 6 }: ProgressBarProps) {
   return (
     <div className="progress-track" style={{ height }}>
       <div

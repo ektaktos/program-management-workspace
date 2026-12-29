@@ -1953,3 +1953,96 @@ body.has-update .g-scrim.g-center { padding-bottom: 104px; }
   .sl-range { display: none; }
   .sl-body { padding: 2px 8px 6px; }
 }
+
+/* ═══════════ Refinements (Dec 2026): type pairing · fewer boxes · one accent · quiet motion ═══════════ */
+
+/* ── Type: the default font style ('Refined', id classic) pairs Newsreader for headings and numbers
+      with Inter for text; 'georgia' keeps the old Georgia-throughout look ── */
+:root:not([data-font]) {
+  --font-body: var(--ff-inter, 'Inter'), -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-display: var(--ff-newsreader, 'Newsreader'), Georgia, 'Times New Roman', serif;
+}
+:root:not([data-font]) body { letter-spacing: -0.006em; }
+:root[data-font="georgia"] { --font-body: Georgia, 'Times New Roman', serif; --font-display: Georgia, 'Times New Roman', serif; }
+body { font-variant-numeric: tabular-nums; }
+.panel-title { font-family: var(--font-display); font-size: 21px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; color: var(--text); }
+.panel-title > * { font-family: var(--font-body); letter-spacing: normal; }
+
+/* ── Fewer boxes: page panels sit on the ground, divided by hairlines. The dashboard's four stat
+      cards keep their boxes; index cards, notes and meeting tickets keep their paper look ── */
+.main-content .card { background: transparent; border: 0; border-top: 1px solid var(--border-strong); border-radius: 0; box-shadow: none; padding: 16px 0 4px; }
+:root .main-content .lg-wrap { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.lg-table th { background: transparent; border-bottom: 1px solid var(--border-strong); }
+.lg-table th:first-child, .lg-table th:last-child,
+.lg-table tbody tr:last-child td:first-child, .lg-table tbody tr:last-child td:last-child { border-radius: 0; }
+.lg-table th.lg-c-del, .lg-table td.lg-c-del { background: var(--bg); }
+:root .main-content .planner-toolbar { background: transparent; border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0; box-shadow: none; padding: 2px 0 14px; }
+.rail-items { gap: 0; }
+:root .main-content .rail-item { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 6px; box-shadow: none; padding: 10px 6px; transition: background 0.2s, transform 0.2s; }
+:root .main-content .rail-item:hover { background: var(--accent-softer); box-shadow: none; transform: translateX(3px); }
+:root .main-content .rail-overdue { background: transparent; border: 0; border-top: 1.5px solid var(--danger); border-radius: 0; box-shadow: none; padding: 12px 0; }
+.todo-list { gap: 0; }
+.todo-item { background: transparent; border-radius: 6px; border-bottom: 1px solid var(--border); transition: background 0.2s, transform 0.2s; }
+.todo-item:hover { background: var(--accent-softer); transform: translateX(3px); }
+.focus-pill { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+.focus-pill:hover { background: var(--accent-softer); transform: none; }
+.focus-pill.on { background: transparent; border-bottom-color: var(--text); }
+.tabs-pill-wrap { background: transparent; border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0; padding: 0; gap: 22px; width: auto; }
+.tab-pill { border-radius: 0; padding: 9px 0; border-bottom: 1.5px solid transparent; margin-bottom: -1px; font-size: 14px; }
+.tab-pill.active { background: transparent; border-bottom-color: var(--text); }
+.sl-list { gap: 0; }
+.sl-section { background: transparent; border: 0; border-top: 1px solid var(--border-strong); border-radius: 0; box-shadow: none; overflow: visible; }
+.sl-list > .sl-section:last-child { border-bottom: 1px solid var(--border-strong); }
+.sl-head { padding: 12px 0; }
+.sl-toggle { margin-left: -6px; }
+.sl-body { padding: 2px 0 10px; }
+
+/* ── One accent: bars and primary buttons in ink; project colour lives in its dot; red means late ── */
+.btn-primary { background: var(--text); color: var(--surface); }
+.btn-primary:hover { background: color-mix(in srgb, var(--text) 84%, var(--surface)); color: var(--surface); }
+.btn-quiet-danger:hover { color: var(--danger-text); border-color: var(--danger); background: var(--surface); }
+.stat-card { --tea-fill: color-mix(in srgb, var(--text) 7%, var(--card-bg)); }
+.lg-tag-plan { background: none; padding: 0; font-size: 12px; font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--info-text); }
+
+/* ── Quiet motion: bars ink in, rows lean in on hover; all of it off under reduced motion ── */
+@keyframes ink-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.progress-fill, .bar-ink, .sl-bar i, .oc-bar i { transform-origin: left center; animation: ink-in 0.9s cubic-bezier(.2, .7, .2, 1) both; }
+.lean-row { border-radius: 6px; transition: background 0.2s, transform 0.2s; }
+.lean-row:hover { background: var(--accent-softer); transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill, .bar-ink, .sl-bar i, .oc-bar i { animation: none; }
+  .lean-row, .todo-item, :root .main-content .rail-item { transition: none; }
+  .lean-row:hover, .todo-item:hover, :root .main-content .rail-item:hover { transform: none; }
+}
+
+/* ── All Tasks: source tabs, groups by when, quiet status, late-by, priority bars ── */
+.lg-src-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--border-strong); margin: 6px 0 12px; overflow-x: auto; }
+.lg-src { font: inherit; font-size: 13.5px; background: none; border: 0; border-bottom: 1.5px solid transparent; margin-bottom: -1px; padding: 8px 0; min-height: 40px; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+.lg-src:hover { color: var(--text); }
+.lg-src.on { color: var(--text); border-bottom-color: var(--text); }
+.lg-src-n { color: var(--text-faint); margin-left: 3px; font-size: 12.5px; }
+.lg-src:focus-visible, .lg-group-btn:focus-visible { outline: 2px solid var(--primary-dark); outline-offset: 2px; }
+.lg-table tr.lg-group td { padding: 22px 4px 6px; border-top: none; border-bottom: 1.5px solid var(--text); background: transparent; cursor: pointer; overflow: visible; }
+.lg-table tbody:first-of-type tr.lg-group td { padding-top: 8px; }
+.lg-table tbody tr.lg-group:hover td { background: transparent; }
+.lg-table tr.lg-group + tr td { border-top: none; }
+.lg-group-btn { display: inline-flex; align-items: baseline; gap: 10px; background: none; border: 0; padding: 4px 2px; font: inherit; color: var(--text); cursor: pointer; }
+.lg-group-chev { width: 12px; height: 12px; align-self: center; color: var(--text-muted); transition: transform 0.18s; }
+.lg-group-btn[aria-expanded="true"] .lg-group-chev { transform: rotate(90deg); }
+.lg-group-name { font-family: var(--font-display); font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.lg-group-n { font-size: 12.5px; color: var(--text-muted); }
+.lg-g-late .lg-group-n { color: var(--danger-text); }
+.lg-g-done .lg-group-name { color: var(--text-muted); }
+.lg-late { display: block; font-size: 12.5px; line-height: 1.25; color: var(--danger-text); white-space: normal; }
+.lg-c-due .lg-late ~ .q-due, .lg-c-due .lg-late ~ .q-due-edit { font-size: 11.5px; color: var(--text-muted); font-weight: 400; }
+.lg-g-late .q-due.late { color: var(--text-muted); font-weight: 400; }
+.q-quiet { gap: 6px; font-size: 12.5px; color: var(--text-muted); }
+.q-st-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); flex-shrink: 0; }
+.q-st-inprogress .q-st-dot { background: var(--info-text); }
+.q-st-inreview .q-st-dot { background: var(--purple); }
+.q-st-overdue .q-st-dot { background: var(--danger); }
+.q-st-done .q-st-dot { background: var(--success); }
+.q-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; }
+.q-bars i { width: 3px; border-radius: 1px; background: var(--border-strong); }
+.q-bars i:nth-child(1) { height: 5px; } .q-bars i:nth-child(2) { height: 9px; } .q-bars i:nth-child(3) { height: 13px; }
+.q-bars[data-level="1"] i:nth-child(1), .q-bars[data-level="2"] i:nth-child(-n+2), .q-bars[data-level="3"] i { background: var(--accent); }

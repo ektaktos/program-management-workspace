@@ -160,7 +160,7 @@ export default function AllProjects() {
 
               {/* Progress */}
               <div style={{ height: 6, background: 'var(--track)', borderRadius: 999, overflow: 'hidden', margin: '12px 0 8px' }}>
-                <div style={{ height: '100%', borderRadius: 999, background: p.color, width: `${pct}%`, transition: 'width 0.4s ease' }} />
+                <div style={{ height: '100%', borderRadius: 999, background: 'var(--accent)', width: `${pct}%`, transition: 'width 0.4s ease' }} className="bar-ink" />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--text-muted)' }}>
                 <span>{done}/{pt.length} tasks</span>

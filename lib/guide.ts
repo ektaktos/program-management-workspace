@@ -66,7 +66,8 @@ export const HELP_TOPICS: HelpTopic[] = [
     { title: 'Edit or delete', text: 'Use Edit and Delete in the top bar while a project is open. Finished work can go to the Archive.' },
   ] },
   { id: 'tasks', label: 'All Tasks', views: ['tasks'], tips: [
-    { title: 'Every task, one ledger', text: 'Tasks from every project and the ones added in the Weekly Planner (tagged Planner). Narrow it with the source filter.' },
+    { title: 'Every task, one ledger', text: 'Tasks from every project and the ones added in the Weekly Planner (tagged planner). Switch between All, Projects and Planner above the list.' },
+    { title: 'Grouped by when', text: 'Late, Today, This week, Later, No date and Done. Late tasks say how many days late they are. Fold a group from its heading; Done starts folded.' },
     { title: 'Edit inline', text: 'Change details like priority and due date right in the row, without opening the task.' },
     { title: 'Open or delete', text: 'Click a task to open it; delete it from the row or from inside the task.' },
   ] },

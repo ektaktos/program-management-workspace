@@ -52,14 +52,11 @@ export default function ProjectDetail() {
   return (
     <div>
       {/* Header */}
-      <div style={{
-        background: 'var(--surface)',
-        borderRadius: 'var(--radius-lg)',
-        padding: '24px 28px',
-        border: '1px solid var(--border)',
-        borderTop: `4px solid ${project.color}`,
+      {/* Open header on the page ground: the project's colour stays in its dot */}
+      <div className="project-head" style={{
+        padding: '6px 0 22px',
+        borderBottom: '1px solid var(--border-strong)',
         marginBottom: 22,
-        overflow: 'hidden',
       }}>
         <div className="project-header-inner" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14, gap: 24 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -89,8 +86,7 @@ export default function ProjectDetail() {
               <div className="pct-number" style={{
                 fontFamily: 'var(--font-display)',
                 fontSize: 44, fontWeight: 400,
-                // Project colours can be very pale; darken toward the text colour so the number stays readable
-                color: `color-mix(in srgb, ${project.color} 50%, var(--text))`, lineHeight: 1, letterSpacing: '-0.02em',
+                color: 'var(--text)', lineHeight: 1, letterSpacing: '-0.02em',
               }}>{pct}<span style={{ fontSize: 24, color: 'var(--text-muted)' }}>%</span></div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{doneTasks}/{projectTasks.length} tasks</div>
             </div>
@@ -156,8 +152,8 @@ export default function ProjectDetail() {
           </div>
         </div>
         {/* Progress bar */}
-        <div style={{ height: 8, background: 'var(--track)', borderRadius: 999, overflow: 'hidden', marginTop: 14 }}>
-          <div style={{ height: '100%', borderRadius: 999, background: project.color, width: `${pct}%`, transition: 'width 0.4s ease' }} />
+        <div style={{ height: 4, background: 'var(--track)', borderRadius: 999, overflow: 'hidden', marginTop: 14 }}>
+          <div className="bar-ink" style={{ height: '100%', borderRadius: 999, background: 'var(--accent)', width: `${pct}%`, transition: 'width 0.4s ease' }} />
         </div>
       </div>
 

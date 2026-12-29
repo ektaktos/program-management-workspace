@@ -118,7 +118,7 @@ export default function Topbar() {
                 </svg>
                 <span className="btn-label">Edit</span>
               </button>
-              <button className="btn btn-danger btn-sm" onClick={() => setConfirmDelete(true)}>
+              <button className="btn btn-outline btn-sm btn-quiet-danger" onClick={() => setConfirmDelete(true)}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ width: 14, height: 14 }}>
                   <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
                   <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>

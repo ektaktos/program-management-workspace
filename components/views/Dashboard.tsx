@@ -136,7 +136,7 @@ export default function Dashboard() {
             </div>
             <div className="stat-value" style={{
               position: 'relative',
-              fontSize: 44, fontWeight: 700,
+              fontSize: 44, fontWeight: 500,
               fontFamily: 'var(--font-display)',
               letterSpacing: '-0.025em', lineHeight: 1,
               color: c.danger ? 'var(--danger)' : 'var(--text)',
@@ -166,14 +166,14 @@ export default function Dashboard() {
       </div>
 
       {/* Bottom grid */}
-      <div className="dashboard-bottom" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+      <div className="dashboard-bottom" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 32px' }}>
 
         {/* Left column: Active Projects + To-Do List */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
 
           {/* Active Projects */}
           <div className="card">
-            <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--text)' }}>
+            <div className="panel-title" style={{ marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               Active Projects
               <span style={{ fontSize: 12, color: 'var(--primary-dark)', cursor: 'pointer', fontWeight: 500 }} onClick={() => setView('projects')}>View all</span>
             </div>
@@ -186,7 +186,8 @@ export default function Dashboard() {
                   <div
                     key={p.id}
                     onClick={() => setView('project', p.id)}
-                    style={{ cursor: 'pointer', padding: '12px 0', borderBottom: '1px solid var(--border)' }}
+                    className="lean-row"
+                    style={{ cursor: 'pointer', padding: '12px 6px', borderBottom: '1px solid var(--border)' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -195,7 +196,7 @@ export default function Dashboard() {
                       </div>
                       <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>{pct}%</span>
                     </div>
-                    <ProgressBar value={pct} color={p.color} height={6} />
+                    <ProgressBar value={pct} height={4} />
                   </div>
                 );
               })
@@ -205,7 +206,7 @@ export default function Dashboard() {
           {/* To-Do List */}
           <div className="card">
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
-              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+              <div className="panel-title" style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
                 To-Do List
                 {todos.length > 0 && (
                   <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
@@ -266,11 +267,11 @@ export default function Dashboard() {
         </div>
 
         {/* Right column: Upcoming Deadlines + Recent Notes */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
 
           {/* Upcoming deadlines */}
           <div className="card">
-            <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 0, color: 'var(--text)' }}>Upcoming Deadlines</div>
+            <div className="panel-title" style={{ marginBottom: 0 }}>Upcoming Deadlines</div>
             {upcomingTasks.length === 0 ? (
               <div style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 14 }}>No upcoming deadlines.</div>
             ) : (
@@ -282,16 +283,15 @@ export default function Dashboard() {
                     <div
                       key={t.id}
                       onClick={() => navigateToTask(t.id, t.projectId)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 10px', borderRadius: 10, cursor: 'pointer', transition: 'background 0.12s' }}
-                      onMouseOver={e => (e.currentTarget as HTMLDivElement).style.background = 'var(--bg)'}
-                      onMouseOut={e => (e.currentTarget as HTMLDivElement).style.background = 'transparent'}
+                      className="lean-row"
+                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 6px', borderBottom: '1px solid var(--border)', cursor: 'pointer' }}
                     >
                       {proj && <div style={{ width: 8, height: 8, borderRadius: '50%', background: proj.color, flexShrink: 0 }} />}
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13.5, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</div>
                         {proj && <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>{proj.name}</div>}
                       </div>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: dl === 'overdue' ? 'var(--danger)' : 'var(--text-muted)', whiteSpace: 'nowrap' }}>{dl}</div>
+                      <div style={{ fontSize: 12, fontWeight: 600, color: dl === 'overdue' ? 'var(--danger-text)' : 'var(--text-muted)', whiteSpace: 'nowrap' }}>{dl}</div>
                       <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-faint)" strokeWidth="2" style={{ width: 13, height: 13, flexShrink: 0 }}>
                         <polyline points="9 18 15 12 9 6"/>
                       </svg>
@@ -304,7 +304,7 @@ export default function Dashboard() {
 
           {/* Recent notes, as taped index cards */}
           <div className="card" data-tour="notes">
-            <div data-tour="notes-head" style={{ fontSize: 15, fontWeight: 600, marginBottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--text)' }}>
+            <div className="panel-title" data-tour="notes-head" style={{ marginBottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               Recent Notes
               <button type="button" className="btn btn-ghost btn-sm" style={{ fontSize: 12, color: 'var(--primary-dark)', fontWeight: 500, padding: '2px 4px' }} onClick={() => setNewNoteOpen(true)}>
                 + New note

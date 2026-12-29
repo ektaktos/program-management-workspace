@@ -18,7 +18,8 @@ const caret = (
   </svg>
 );
 
-export function StatusSelect({ task, className = '' }: { task: Task; className?: string }) {
+// quiet: plain text with a small dot instead of a coloured pill (All Tasks, where the group already says when)
+export function StatusSelect({ task, className = '', quiet = false }: { task: Task; className?: string; quiet?: boolean }) {
   const { updateTask, toggleTaskDone } = useAppStore();
   const meta = STATUS_META[task.status];
 
@@ -30,7 +31,7 @@ export function StatusSelect({ task, className = '' }: { task: Task; className?:
   }
 
   return (
-    <span className={`q-wrap badge ${meta.badgeClass} ${className}`} onClick={stop}>
+    <span className={quiet ? `q-wrap q-plain q-quiet q-st-${task.status} ${className}` : `q-wrap badge ${meta.badgeClass} ${className}`} onClick={stop}>
       <select
         className="q-select"
         value={task.status}
@@ -40,13 +41,15 @@ export function StatusSelect({ task, className = '' }: { task: Task; className?:
       >
         {STATUS_ORDER.map(s => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
       </select>
+      {quiet && <span className="q-st-dot" aria-hidden />}
       {meta.label}
       {caret}
     </span>
   );
 }
 
-export function PrioritySelect({ task, className = '' }: { task: Task; className?: string }) {
+// bars: three small bars, filled to the priority, in place of the coloured dot and word
+export function PrioritySelect({ task, className = '', bars = false }: { task: Task; className?: string; bars?: boolean }) {
   const updateTask = useAppStore(s => s.updateTask);
   const meta = PRIORITY_META[task.priority] ?? PRIORITY_META.medium;
   return (
@@ -62,8 +65,16 @@ export function PrioritySelect({ task, className = '' }: { task: Task; className
         <option value="medium">Medium</option>
         <option value="low">Low</option>
       </select>
-      <span className="today-dot" style={{ background: PRIORITY_DOT[task.priority], margin: 0 }} />
-      {meta.label}
+      {bars ? (
+        <span className="q-bars" data-level={task.priority === 'high' ? 3 : task.priority === 'low' ? 1 : 2} title={`${meta.label} priority`} aria-hidden>
+          <i /><i /><i />
+        </span>
+      ) : (
+        <>
+          <span className="today-dot" style={{ background: PRIORITY_DOT[task.priority], margin: 0 }} />
+          {meta.label}
+        </>
+      )}
       {caret}
     </span>
   );
