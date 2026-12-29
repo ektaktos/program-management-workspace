@@ -164,7 +164,6 @@ export default function AllTasks() {
     return `${n} day${n !== 1 ? 's' : ''} late`;
   };
   const grouped = GROUPS.map(g => ({ ...g, rows: rows.filter(r => groupOf(r) === g.id) })).filter(g => g.rows.length > 0);
-  const colCount = 7 + (extras ? 2 : 0);
 
   const th = (key: SortKey, label: string, cls = '') => (
     <th className={cls} aria-sort={sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
@@ -255,13 +254,19 @@ export default function AllTasks() {
                 return (
               <tbody key={g.id} className={`lg-group-body lg-g-${g.id}`}>
                 <tr className="lg-group" onClick={() => toggleGroup(g.id)}>
-                  <td colSpan={colCount}>
+                  {/* Spans only the check and task columns; the other cells carry their column's class so
+                      columns hidden on a phone stay hidden here too (a full-width span would keep their width) */}
+                  <td colSpan={2} className="lg-group-cell">
                     <button type="button" className="lg-group-btn" aria-expanded={!isFolded} onClick={ev => { ev.stopPropagation(); toggleGroup(g.id); }}>
                       <svg className="lg-group-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="9 18 15 12 9 6"/></svg>
                       <span className="lg-group-name">{g.label}</span>
                       <span className="lg-group-n">{g.rows.length}</span>
                     </button>
                   </td>
+                  <td className="lg-c-project" /><td className="lg-c-status" /><td className="lg-c-due" /><td className="lg-c-pri" />
+                  {extras && <td className="lg-c-x" />}
+                  {extras && <td className="lg-c-x" />}
+                  <td className="lg-c-del" />
                 </tr>
                 {!isFolded && g.rows.map(r => {
                   if (r.kind === 'plan') {

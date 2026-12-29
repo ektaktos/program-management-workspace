@@ -2027,7 +2027,7 @@ body { font-variant-numeric: tabular-nums; }
 .lg-src.on { color: var(--text); border-bottom-color: var(--text); }
 .lg-src-n { color: var(--text-faint); margin-left: 3px; font-size: 12.5px; }
 .lg-src:focus-visible, .lg-group-btn:focus-visible { outline: 2px solid var(--primary-dark); outline-offset: 2px; }
-.lg-table tr.lg-group td { padding: 22px 4px 6px; border-top: none; border-bottom: 1.5px solid var(--text); background: transparent; cursor: pointer; overflow: visible; }
+.lg-table tr.lg-group td { padding: 22px 0 6px; border-top: none; border-bottom: 1.5px solid var(--text); background: transparent; cursor: pointer; overflow: visible; }
 .lg-table tbody:first-of-type tr.lg-group td { padding-top: 8px; }
 .lg-table tbody tr.lg-group:hover td { background: transparent; }
 .lg-table tr.lg-group + tr td { border-top: none; }
@@ -2051,3 +2051,9 @@ body { font-variant-numeric: tabular-nums; }
 .q-bars i { width: 3px; border-radius: 1px; background: var(--border-strong); }
 .q-bars i:nth-child(1) { height: 5px; } .q-bars i:nth-child(2) { height: 9px; } .q-bars i:nth-child(3) { height: 13px; }
 .q-bars[data-level="1"] i:nth-child(1), .q-bars[data-level="2"] i:nth-child(-n+2), .q-bars[data-level="3"] i { background: var(--accent); }
+.lg-table tr.lg-group td.lg-group-cell { padding-left: 4px; }
+@media (max-width: 760px) {
+  /* Phones: the group says when; give the title the room the status column took */
+  .lg-table .lg-c-status { display: none; }
+  .lg-c-due { width: 86px; }
+}
