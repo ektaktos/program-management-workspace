@@ -62,7 +62,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   ] },
   { id: 'projects', label: 'Projects', views: ['projects', 'project'], tips: [
     { title: 'Create a project', text: 'Use the + next to Projects in the sidebar.' },
-    { title: 'Work in sections', text: 'Inside a project, tasks are grouped into sections. Switch between Cards and List at the top: List shows every section with all its tasks, and remembers your choice.' },
+    { title: 'Work in sections', text: 'Inside a project, tasks are grouped into sections. Switch between Cards and List at the top: List shows every section folded; open one to work through its tasks. Your choice is remembered.' },
     { title: 'Edit or delete', text: 'Use Edit and Delete in the top bar while a project is open. Finished work can go to the Archive.' },
   ] },
   { id: 'tasks', label: 'All Tasks', views: ['tasks'], tips: [

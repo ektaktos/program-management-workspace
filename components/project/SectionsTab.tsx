@@ -58,17 +58,19 @@ export default function SectionsTab({ projectId, highlightedTaskId }: SectionsTa
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   // Cards (index cards in a grid) or List (every section stacked with its full task list); remembered per browser
   const [mode, setModeState] = useState<'cards' | 'list'>('cards');
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  // Sections open in the List view: all start folded, so you open just the one you need
+  const [opened, setOpened] = useState<Set<string>>(new Set());
   useEffect(() => {
     try { const v = localStorage.getItem(VIEW_KEY); if (v === 'cards' || v === 'list') setModeState(v); } catch {}
   }, []);
   function setMode(v: 'cards' | 'list') {
     setModeState(v);
     setFilter('all');
+    setOpened(new Set());
     try { localStorage.setItem(VIEW_KEY, v); } catch {}
   }
-  function toggleCollapsed(id: string) {
-    setCollapsed(prev => {
+  function toggleOpened(id: string) {
+    setOpened(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id); else next.add(id);
       return next;
@@ -311,7 +313,7 @@ export default function SectionsTab({ projectId, highlightedTaskId }: SectionsTa
     );
   }
 
-  // ── List: every section stacked, each with its full task ledger; a section folds away from its header ──
+  // ── List: every section stacked and folded; open one from its header to see its full task ledger ──
   function renderList() {
     const all = sections.flatMap(sec => sec.tasks);
     const counts: Partial<Record<TaskStatus | 'all', number>> = { all: all.length };
@@ -328,14 +330,14 @@ export default function SectionsTab({ projectId, highlightedTaskId }: SectionsTa
           const prog = progressOf(sec.tasks);
           const range = dateRange(sec.phase);
           const shown = filter === 'all' ? sec.tasks : sec.tasks.filter(t => t.status === filter);
-          const isOpen = !collapsed.has(sec.id);
+          const isOpen = opened.has(sec.id);
           const complete = prog.total > 0 && prog.done === prog.total;
           // While filtering, sections with nothing matching step aside
           if (filter !== 'all' && shown.length === 0) return null;
           return (
             <section key={sec.id} className={`sl-section${isOpen ? ' open' : ''}${complete ? ' is-complete' : ''}`}>
               <div className="sl-head">
-                <button type="button" className="sl-toggle" aria-expanded={isOpen} onClick={() => toggleCollapsed(sec.id)}>
+                <button type="button" className="sl-toggle" aria-expanded={isOpen} onClick={() => toggleOpened(sec.id)}>
                   <svg className="sl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <polyline points="9 18 15 12 9 6"/>
                   </svg>

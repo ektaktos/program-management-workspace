@@ -33,7 +33,7 @@ export const CHANGELOG: Release[] = [
     date: '2026-12-29',
     summary: 'Project sections can be shown as a list',
     items: [
-      { kind: 'new', icon: 'list', title: 'Sections as cards or a list', desc: 'Inside a project, switch between Cards and List above the sections. List stacks every section with all its tasks, so you can tick things off without opening each one; fold a section away from its header. Your choice is remembered.', action: { label: 'Go to Projects', run: 'view:projects' } },
+      { kind: 'new', icon: 'list', title: 'Sections as cards or a list', desc: 'Inside a project, switch between Cards and List above the sections. List stacks every section as a folded row with its dates, task count and progress; open the one you need to see and tick off its tasks right there. Your choice is remembered.', action: { label: 'Go to Projects', run: 'view:projects' } },
     ],
   },
   {
